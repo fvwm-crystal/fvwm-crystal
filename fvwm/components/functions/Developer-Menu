@@ -37,7 +37,7 @@ AddToMenu /Developer/FVWM-Crystal-Documentation
 + "%22x22/categories/help.png%$[gt.FAQ]" FvwmViewManPage FVWMCrystalFAQ
 + "%22x22/categories/help.png%$[gt.Tips]" FvwmViewManPage Tips
 + "%22x22/categories/help.png%$[gt.Crystal Rox! HOWTO]" FvwmViewManPage CrystalRoxHOWTO
-+ "%22x22/categories/help.png%$[gt.Application database]" FvwmViewManPage ApplicationDatabase
++ "%22x22/categories/help.png%$[gt.Application database]" FvwmViewManPage fvwm-crystal.apps
 
 # With a title that begin with Fvwm, fvwm apply the wrong style
 DestroyFunc FvwmViewManPage

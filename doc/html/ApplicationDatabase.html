@@ -4,8 +4,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
 <head>
 <meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />
-<meta name="generator" content="AsciiDoc 8.6.10" />
-<title>ApplicationDatabase(1)</title>
+<meta name="generator" content="AsciiDoc 10.2.0" />
+<title>fvwm-crystal.apps(1)</title>
 <style type="text/css">
 /* Shared CSS for AsciiDoc xhtml11 and html5 backends */
 
@@ -735,12 +735,12 @@ asciidoc.install();
 <body class="manpage">
 <div id="header">
 <h1>
-ApplicationDatabase(1) Manual Page
+fvwm-crystal.apps(1) Manual Page
 </h1>
 <h2>NAME</h2>
 <div class="sectionbody">
-<p>ApplicationDatabase -
-   provide "fvwm-crystal.apps" - a feature rich script that generate FVWM-Crystal applications menu from database entries and icons. It can be used in conjunction with "fvwm-crystal.generate-menu" - a script that generate the database entries and the icons used by fvwm-crystal.apps, by reading the desktop files provided by the applications, that with full support of the FreeDesktop additional categories.
+<p>fvwm-crystal.apps -
+   generate FVWM menus and panels from an application database
 </p>
 </div>
 </div>
@@ -748,212 +748,598 @@ ApplicationDatabase(1) Manual Page
 <div class="sect1">
 <h2 id="_synopsis">SYNOPSIS</h2>
 <div class="sectionbody">
-<div class="paragraph"><p>None</p></div>
+<div class="paragraph"><p><strong>fvwm-crystal.apps</strong> [<em>OPTIONS</em>]</p></div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_description">DESCRIPTION</h2>
 <div class="sectionbody">
-<div class="paragraph"><p>Application database (with fvwm-crystal.apps and fvwm-crystal.generate-menu scripts) is one of the most interesting elements of FVWM-Crystal desktop.
-Thanks to these elements you can have a panel or the menu with applications currently installed on a given system.</p></div>
-<div class="paragraph"><p>Database structure is very flexible, allowing you to combine several databases into one (system-wide and user-wide, for example), mask selected applications or even whole directories, so they won&#8217;t be visible, and so on.</p></div>
-<div class="paragraph"><p>Application panel/menu generator also has many interesting features - you can create different panels and menu systems and easily blend them with your FVWM configuration.</p></div>
-<div class="sect2">
-<h3 id="_database_structure">Database structure</h3>
-<div class="paragraph"><p>A database is a set of directories and scripts with special naming structure.
-Each directory and subdirectory creates a <strong>category</strong> in which you can put
-selected applications, for example <strong>Games</strong> or <strong>Office</strong>. Categories can be
-nested, in turn creating subcategories, like <strong>FPP Games</strong> or <strong>OpenOffice.org</strong>.
-In generation process each subdirectory is transformed into a submenu containg menu items specified in this subdirectory.</p></div>
-<div class="paragraph"><p>Each directory and script have a special naming pattern. Here&#8217;s the list of possible names:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>entry_name
-~entry_name
-~~entry_name
-~executable_name~entry_name
-priority~entry_name
-priority~~entry_name
-priority~executable_name~entry_name</code></pre>
-</div></div>
-<div class="dlist"><dl>
-<dt class="hdlist1">
-<em>entry_name</em>
-</dt>
-<dd>
-<div class="paragraph"><p>is the name of the menu item or button on a panel. This is a required field. If it&#8217;s the only one present, generator assumes that this entry should be put in the menu or panel without checking if associated application is present.</p></div>
-</dd>
-<dt class="hdlist1">
-<em>executable_name</em>
-</dt>
-<dd>
-<div class="paragraph"><p>is used to specify a name of the executable file. It&#8217;s used to determine if
-selected application is installed on the system, and in turn decide if this
-entry should be put in the menu/panel or not. Applications are searched in the
-directories specified using $PATH environment variable. This field is
-optional, and is only tested, if <em>--check-exec</em> option is present.</p></div>
-</dd>
-<dt class="hdlist1">
-<em>priority</em>
-</dt>
-<dd>
-<div class="paragraph"><p>is a numeric only field (also optional). It is used in the sorting mechanism to determine, what <strong>importance</strong> has particular menu item. Entries with higher priorities will be put higher in the menu system (therefore closer to the mouse pointer), lower priorities will be pushed at the end of the menu.
-By default an entry without priority field has priority set to 0.</p></div>
-</dd>
-</dl></div>
-<div class="paragraph"><p>As you can see, each directory and script name is used to sort and create
-menus and panels. Also attributes of the files and directories are used in
-this process. Each directory and script has an executable (x) bit set, for
-allowing execution (see below) or reading inside directories. This can be used
-to exclude certain files or directories from the generated menus or panels. By
-removing the executable bit (<em>chmod -x</em>) from a file or directory you can
-prevent it to be seen by the generator and ommited in the generated menu. By
-combining this ability with <strong>database merging</strong> (each database masks previous one) you can use, for example, user-side application database to remove certain programs from this users menu.</p></div>
-<div class="paragraph"><p>Generator doesn&#8217;t put in the menu entry complete path to the binary it found - instead it puts the path to the script itself. In the end, what users do is not launching applications directly, but instead launching scripts located in the application database, which in turn launch the applications themselves.
-That means, what&#8217;s inside of the script, is completely meaningless to the generator; you can write complex scripts which are shown in the menu system and easily launch them.</p></div>
-<div class="paragraph"><p>Instead of using the scripts, you can also make symlinks to selected binaries (using the specified naming rules), they also will be checked and included in the menu system. Script automatically tests, if symlink is correct (ie. target is present), and if the target has an executable bit set.</p></div>
-</div>
-<div class="sect2">
-<h3 id="_database_masking">Database masking</h3>
-<div class="paragraph"><p>You can give <strong>fvwm-crystal.apps</strong> script several databases in one command, for example:</p></div>
-<div class="listingblock">
-<div class="content">
-<pre><code>fvwm-crystal.apps --database=/some/directory --database=/other/dir</code></pre>
-</div></div>
-<div class="paragraph"><p>When that happens, generator first reads first given database
-(/some/directory), and after that adds next databases (/other/dir) to the
-first one. You can use this feature to make changes in separate database that
-affect generated menus and panels, but not modify the original database
-itself. This mechanism is used in FVWM-Crystal by combining user-side database
-located in <strong>~/.fvwm/Applications</strong> with system-wide, located in
-<strong>/usr/share/fvwm-crystal/fvwm/Applications</strong> (by default).</p></div>
-<div class="paragraph"><p>For successfull <strong>database masking</strong> you need to use the same directory
-structure as the original database. That means, if you want to modify an entry
-located in, for example, <strong>/Applications/Games/FPP</strong>, you need to create the
-same directories in your <strong>local</strong> database. You can omit the <strong>priority</strong> field in directory/file names, or change it, thus moving selected menu entry in the menu hierarhy. For example:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>system-wide:    /Applications/20~Games/FPP/10~quake~Quake
-user-wide:      /Applications/Games/FPP/30~quake~Quake</code></pre>
-</div></div>
-<div class="paragraph"><p>File attributes also can be masked. If you want to remove a menu entry (or
-even entire submenu), you need to create all directories and a script which
-lead to selected entry, and then remove the executable bit (chmod -x) from the
-directory or script in your <strong>local</strong> database.</p></div>
-<div class="paragraph"><p>Consequently, if you want to move a menu entry or submenu itself from one
-place to another in the menu structure, you can create neccesary files in
-desired location (or make symlinks to files/directories in original database),
-then create the <strong>old</strong> files and directories, and remove their executable bit. Menu entries will disappear from their original locations and appear in those selected by your database.</p></div>
-</div>
-<div class="sect2">
-<h3 id="_application_icons">Application icons</h3>
-<div class="paragraph"><p>Each application has it&#8217;s own icon. Icon files are found using the entry or exectuable file name, like this:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>entry_name.png
-executable_name.png</code></pre>
-</div></div>
-<div class="paragraph"><p>First <strong>entry_name</strong> is tested, if icon doesn&#8217;t exist, script looks for one with
-<strong>executable_name</strong>.</p></div>
-<div class="paragraph"><p>Icon directories can be specified using <strong>--search-icons-in</strong> option. You can specify more than one directory by separating them using : (colon) sign.</p></div>
-<div class="paragraph"><p>There are two special file names:</p></div>
-<div class="dlist"><dl>
-<dt class="hdlist1">
-<strong>directory.png</strong>
-</dt>
-<dd>
-<div class="paragraph"><p>is used for the <strong>categories</strong> which doesn&#8217;t have their own icon (it was not
-found by the generator in specified directory). You can specify your own name
-using <strong>--default-dir-icon</strong> option. For example:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>ImagePath $[FVWM_USERDIR]/icons/
-fvwm-crystal.apps --search-icons-in=$[FVWM_USERDIR]/icons/ \
---default-dir-icon=22x22/dir.png</code></pre>
-</div></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>Result: &lt;ImagePath&gt;22x22/dir.png</code></pre>
-</div></div>
-</dd>
-<dt class="hdlist1">
-<strong>default.png</strong>
-</dt>
-<dd>
-<div class="paragraph"><p>is used for applications which doesn&#8217;t have their own icon. You can use
-<strong>--default-file-icon</strong> to change the name, in the same way
-  <strong>--default-dir-icon</strong> can be used.</p></div>
-</dd>
-</dl></div>
-</div>
-<div class="sect2">
-<h3 id="_panel_menu_generator">Panel/menu generator</h3>
-<div class="paragraph"><p>Here I will describe some example uses of the generator, if you want to see complete list of commandline options, you can use command:</p></div>
-<div class="listingblock">
-<div class="content">
-<pre><code>fvwm-crystal.apps --help | less</code></pre>
-</div></div>
-<div class="dlist"><dl>
-<dt class="hdlist1">
-<strong>Creating panels</strong>
-</dt>
-<dd>
-<div class="paragraph"><p>Generator doesn&#8217;t create all panel options specified in <strong>man FvwmButtons</strong>,
-just the button themselves. Therefore you can use FVWM configuration to decide
-how the resulting panel will look and where it will be placed. For example,
-you can create panels with swallowed windows and application buttons, by
-putting PipeRead command with <strong>fvwm-crystal.apps</strong> in between the panel configuration, like this:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>*SomePanel: (1x1, Swallow FvwmPager)
-PipeRead 'fvwm-crystal.apps --database=/some/base \
-        --panel-name="SomePanel"'
-*SomePanel: (1x1, Swallow xclock)</code></pre>
-</div></div>
-<div class="paragraph"><p>You can make application panels which will open app menus, with different icon size on the panel and in the menu (big on the panel, small in the menu), by using generator several times with different options. For example:</p></div>
-<div class="literalblock">
-<div class="content">
-<pre><code>PipeRead 'fvwm-crystal.apps --database=/some/base \
-        --panel-action1=menu --search-icons-in=/icons/32x32/apps \
-        --no-menus'
-PipeRead 'fvwm-crystal.apps --database=/some/base \
-        --search-icons-in=/icons/22x22/apps --no-panel'</code></pre>
-</div></div>
-</dd>
-</dl></div>
-</div>
+<div class="paragraph"><p><strong>fvwm-crystal.apps</strong> reads a hierarchy of directories and files (the
+"application database") and generates FVWM menu and panel configuration
+on standard output (or in a file specified with <strong>--output</strong>).</p></div>
+<div class="paragraph"><p>Each directory and subdirectory creates a "category" in which you can put
+selected applications, for example "Games" or "Office". Categories can be
+nested, in turn creating subcategories, like "FPP Games" or "OpenOffice.org".
+In the generation process each subdirectory is transformed into a submenu
+containing the menu items specified in this subdirectory.</p></div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_todo">TODO</h2>
+<h2 id="_database_structure">DATABASE STRUCTURE</h2>
 <div class="sectionbody">
-<div class="paragraph"><p>Add more examples here&#8230;</p></div>
+<div class="paragraph"><p>A database is a set of directories and scripts with a special naming
+structure. Each directory and script has a special naming pattern. The
+possible names are:</p></div>
+<div class="listingblock">
+<div class="content">
+<pre><code>priority~executable_name~entry_name
+priority~~entry_name
+priority~entry_name
+~executable_name~entry_name
+~~entry_name
+~entry_name
+entry_name</code></pre>
+</div></div>
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>entry_name</strong>
+</dt>
+<dd>
+<p>
+    The name of the menu item or button on a panel. This is a required
+    field. If it is the only field present, the generator assumes that
+    this entry should be put in the menu or panel without checking if the
+    associated application is present.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>executable_name</strong>
+</dt>
+<dd>
+<p>
+    Used to specify the name of the executable file. It is used to
+    determine if the selected application is installed on the system,
+    and in turn decide if this entry should be put in the menu/panel or
+    not. Applications are searched in the directories specified by the
+    <strong>$PATH</strong> environment variable. This field is optional, and is only
+    tested if the <strong>--check-execs</strong> option is present.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>priority</strong>
+</dt>
+<dd>
+<p>
+    A numeric-only field (also optional). It is used in the sorting
+    mechanism to determine what "importance" a particular menu item has.
+    Entries with higher priorities will be put higher in the menu system
+    (therefore closer to the mouse pointer); lower priorities will be
+    pushed at the end of the menu. By default an entry without a priority
+    field has priority set to 0.
+</p>
+</dd>
+</dl></div>
+<div class="paragraph"><p>Tildes separate fields, but can be left out if the fields are empty.
+There are two exceptions:</p></div>
+<div class="ulist"><ul>
+<li>
+<p>
+When <strong>priority</strong> is not set but <strong>executable_name</strong> is set, you have to
+  add a tilde at the beginning of the entry (without the initial tilde
+  the whole entry changes meaning).
+</p>
+</li>
+<li>
+<p>
+When a tilde is the last character of the entry, the entry is treated
+  as a backup file and is left out without taking any action.
+</p>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_masking_and_database_merging">MASKING AND DATABASE MERGING</h2>
+<div class="sectionbody">
+<div class="paragraph"><p>An entry without the execute bit (<strong>chmod -x</strong>) removes every entry with
+the same <strong>entry_name</strong> field located in the same directory from any
+earlier databases. The same rule works for whole directories.</p></div>
+<div class="paragraph"><p>A single file can also be removed with an empty file in the user
+database with the same <strong>entry_name</strong> field. For example, to remove
+<code>/Applications/Editors/10~emacs~Emacs</code> from the main database, you can
+create an empty file <code>/Applications/Editors/Emacs</code> in your database.</p></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_options">OPTIONS</h2>
+<div class="sectionbody">
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>--about</strong>
+</dt>
+<dd>
+<p>
+    Show information about this program, its author and copyrights.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>-v</strong>, <strong>--verbose</strong>
+</dt>
+<dd>
+<p>
+    Increase the number of comments printed out to stderr (can be used
+    many times).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>-d</strong> <em>DIRECTORY</em>, <strong>--database</strong>=<em>DIRECTORY</em>
+</dt>
+<dd>
+<p>
+    Crystal applications database directory (default is
+    <strong>~/.fvwm/Applications</strong>). Use many times to define more databases.
+    Every next database covers entries from all earlier defined
+    databases.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>-o</strong> <em>FILE</em>, <strong>--output</strong>=<em>FILE</em>
+</dt>
+<dd>
+<p>
+    Store generated output in FILE (default is to print on stdout).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--with</strong>=<em>DIRECTORY</em>
+</dt>
+<dd>
+<p>
+    Generate entries only for the defined entries (directories or files).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--without</strong>=<em>DIRECTORY</em>
+</dt>
+<dd>
+<p>
+    Do NOT use the defined entries (directories or files) for generating
+    output.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--check-execs</strong>
+</dt>
+<dd>
+<p>
+    Use the <strong>executable_name</strong> field from the entry name to check file
+    access before using it to generate output. Default is off.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--sort</strong>=<em>ORDER</em>
+</dt>
+<dd>
+<p>
+    Panel and menu entries sorting order (<strong>prio</strong>, <strong>name</strong>, <strong>rprio</strong>,
+    <strong>rname</strong>). Default is <strong>prio</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--root-cat-name</strong>=<em>NAME</em>
+</dt>
+<dd>
+<p>
+    Name of the root database category (used for menu creation).
+    Default is <strong>/Applications</strong>.
+</p>
+</dd>
+</dl></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_icons_options">ICONS OPTIONS</h2>
+<div class="sectionbody">
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>--panel-icons</strong>=<em>WHICH</em>
+</dt>
+<dd>
+<p>
+    Which icons should be used in the application panel. Available
+    options are <strong>none</strong>, <strong>standard</strong>, <strong>topapp</strong>. Default is <strong>standard</strong>
+    (icon name made from group name).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--no-menu-icons</strong>
+</dt>
+<dd>
+<p>
+    Do NOT use icons in generated menus.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--no-topapps-menu-icons</strong>
+</dt>
+<dd>
+<p>
+    Do NOT use icons in the top apps menu.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--search-icons-in</strong>=<em>PATH</em>
+</dt>
+<dd>
+<p>
+    Search for icons in PATH. If the icon is not found, <strong>default.png</strong> is
+    used; otherwise the absolute path is used. Directories in the path to
+    search should be separated by a colon (<strong>:</strong>).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--default-file-icon</strong>=<em>ICONFILEPATH</em>
+</dt>
+<dd>
+<p>
+    If <strong>--search-icons-in</strong> is set and the icon for a file entry is not
+    found, use this icon (should be available in ImagePath or set with a
+    full path). Default is <strong>default.png</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--default-dir-icon</strong>=<em>ICONFILEPATH</em>
+</dt>
+<dd>
+<p>
+    If <strong>--search-icons-in</strong> is set and the icon for a directory entry is
+    not found, use this icon (should be available in ImagePath or set
+    with a full path). Default is <strong>directory.png</strong>.
+</p>
+</dd>
+</dl></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_menus_creation_options">MENUS CREATION OPTIONS</h2>
+<div class="sectionbody">
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>--no-menus</strong>
+</dt>
+<dd>
+<p>
+    Do NOT create menus.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--dont-clear-menu</strong>
+</dt>
+<dd>
+<p>
+    Do NOT use the <strong>DestroyMenu</strong> command before creating a menu.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--menuname-suffix</strong>=<em>TEXT</em>
+</dt>
+<dd>
+<p>
+    Suffix that should be added to <em>every</em> generated menu name. Default
+    is no suffix.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--topapp-position</strong>=<em>POSITION</em>
+</dt>
+<dd>
+<p>
+    Where the top application (with the highest priority) in the menu
+    should be placed (<strong>first</strong>, <strong>last</strong>, <strong>normal</strong>). Default is <strong>normal</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--min-submenu-length</strong>=<em>NUMBER</em>
+</dt>
+<dd>
+<p>
+    Minimal number of entries needed for submenu creation (if a submenu
+    would be less than NUMBER long, then move entries one level up in
+    the menu hierarchy). Default is 3.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--submenu-action</strong>=<em>TYPE</em>
+</dt>
+<dd>
+<p>
+    How submenus should be opened (<strong>menu</strong>, <strong>popup</strong>). Default is <strong>popup</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--submenu-suffix</strong>=<em>TEXT</em>
+</dt>
+<dd>
+<p>
+    Suffix that should be added to every submenu command (after a space).
+    Default is no suffix.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--add-title</strong>
+</dt>
+<dd>
+<p>
+    Add a menu title at the beginning of the menu (made from the category
+    name). Default is to not add it.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--add-tear-off</strong>
+</dt>
+<dd>
+<p>
+    Add a menu tear-off entry at the beginning of the menu. Default is to
+    not add it.
+</p>
+</dd>
+</dl></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_panel_creation_options">PANEL CREATION OPTIONS</h2>
+<div class="sectionbody">
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>--no-panel</strong>
+</dt>
+<dd>
+<p>
+    Do NOT create an application panel.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-name</strong>=<em>NAME</em>
+</dt>
+<dd>
+<p>
+    Use NAME as the application panel alias (whitespaces are forbidden).
+    Default is <strong>ApplicationPanel</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-action1</strong>=<em>TYPE</em>
+</dt>
+<dd>
+<p>
+    Action for the panel button on mouse button 1 click (<strong>menu</strong>,
+    <strong>popup</strong>, <strong>topapp</strong>, <strong>secondapp</strong>, <strong>custom</strong>, <strong>none</strong>). Default is
+    <strong>topapp</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-custom1</strong>=<em>ACTION</em>
+</dt>
+<dd>
+<p>
+    If <strong>custom</strong> panel-action1 was chosen, use ACTION as panel-action1.
+    Default is empty (no custom action).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-action2</strong>=<em>TYPE</em>
+</dt>
+<dd>
+<p>
+    Action for the panel button on mouse button 2 click (<strong>menu</strong>,
+    <strong>popup</strong>, <strong>topapp</strong>, <strong>secondapp</strong>, <strong>custom</strong>, <strong>none</strong>). Default is
+    <strong>popup</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-custom2</strong>=<em>ACTION</em>
+</dt>
+<dd>
+<p>
+    If <strong>custom</strong> panel-action2 was chosen, use ACTION as panel-action2.
+    Default is empty (no custom action).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-action3</strong>=<em>TYPE</em>
+</dt>
+<dd>
+<p>
+    Action for the panel button on mouse button 3 click (<strong>menu</strong>,
+    <strong>popup</strong>, <strong>topapp</strong>, <strong>secondapp</strong>, <strong>custom</strong>, <strong>none</strong>). Default is
+    <strong>secondapp</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-custom3</strong>=<em>ACTION</em>
+</dt>
+<dd>
+<p>
+    If <strong>custom</strong> panel-action3 was chosen, use ACTION as panel-action3.
+    Default is empty (no custom action).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-titles</strong>=<em>POSITION</em>
+</dt>
+<dd>
+<p>
+    Add a title field for every entry on the panel, aligned on POSITION
+    below (<strong>left</strong>, <strong>right</strong>, <strong>center</strong>) or at the right side of the icon
+    (<strong>side</strong>). Default is <strong>none</strong>, which means no title at all.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-length</strong>=<em>NUMBER</em>
+</dt>
+<dd>
+<p>
+    Panel will be a maximum of NUMBER positions long. Default is no max.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-padding</strong>=<em>W H</em>
+</dt>
+<dd>
+<p>
+    Padding Width and Height for every entry on the panel (2 args).
+    Default is to not set padding at all.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-size</strong>=<em>X Y</em>
+</dt>
+<dd>
+<p>
+    Width (X) and height (Y) of the buttons on the panel (2 args).
+    Default is 22 22 (buttons 22x22).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-align</strong>=<em>POSITION</em>
+</dt>
+<dd>
+<p>
+    How to align panel entries (<strong>left</strong>, <strong>right</strong>, <strong>center</strong>). Default is
+    <strong>center</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--button-geometry</strong>=<em>X Y</em>
+</dt>
+<dd>
+<p>
+    Button X and Y (2 args) geometry used for creating the panel.
+    Default: 1 1 (so geometry is 1x1).
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--menu-pos</strong>=<em>DIRECTION</em>
+</dt>
+<dd>
+<p>
+    Where menus should be placed. It uses the environment variable
+    <strong>[MenuPosition_DIRECTION]</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--panel-category</strong>=<em>NAME</em>
+</dt>
+<dd>
+<p>
+    Create a panel for entries in the defined category. Default is to
+    create a panel for the category defined in <strong>--root-cat-name</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--top-app-one-cat</strong>
+</dt>
+<dd>
+<p>
+    Search top apps only in the current category. Default is to search
+    for the top priority app in every subcategory of the current one as
+    well.
+</p>
+</dd>
+</dl></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_top_apps_menu_options">TOP APPS MENU OPTIONS</h2>
+<div class="sectionbody">
+<div class="dlist"><dl>
+<dt class="hdlist1">
+<strong>--topapps-menu</strong>
+</dt>
+<dd>
+<p>
+    Create a submenu with apps having the highest priorities in all
+    databases.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--topapps-menu-name</strong>=<em>NAME</em>
+</dt>
+<dd>
+<p>
+    Use NAME as the top apps menu name (whitespaces are forbidden).
+    Default is <strong>TopAppsMenu</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--topapps-menu-title</strong>=<em>TITLE</em>
+</dt>
+<dd>
+<p>
+    Use TITLE as the top apps menu title. Default is <strong>Top Apps Menu</strong>.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--topapps-menu-length</strong>=<em>NUMBER</em>
+</dt>
+<dd>
+<p>
+    Top apps menu will be a maximum of NUMBER positions long. Default
+    is 15.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--dont-clear-topapps-menu</strong>
+</dt>
+<dd>
+<p>
+    Do NOT use the <strong>DestroyMenu</strong> command before creating the top apps
+    menu.
+</p>
+</dd>
+<dt class="hdlist1">
+<strong>--topapps-tear-off</strong>
+</dt>
+<dd>
+<p>
+    Add a menu tear-off entry at the beginning of the top apps menu.
+    Default is to not add it.
+</p>
+</dd>
+</dl></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_examples">EXAMPLES</h2>
+<div class="sectionbody">
+<div class="paragraph"><p>Generate menus and panels using the default database:</p></div>
+<div class="listingblock">
+<div class="content">
+<pre><code>fvwm-crystal.apps</code></pre>
+</div></div>
+<div class="paragraph"><p>Generate output to a file, checking that executables exist, using two
+databases:</p></div>
+<div class="listingblock">
+<div class="content">
+<pre><code>fvwm-crystal.apps --check-execs -d ~/.fvwm/Applications -d /usr/share/fvwm-crystal/apps -o /tmp/menus.fvwm</code></pre>
+</div></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_see_also">SEE ALSO</h2>
+<div class="sectionbody">
+<div class="paragraph"><p><strong>fvwm</strong>(1), <strong>fvwm-crystal</strong>(1)</p></div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_authors">AUTHORS</h2>
 <div class="sectionbody">
-<div class="paragraph"><p>Documentation written by Maciej Delmanowski &lt;<a href="mailto:harnir@berlios.de">harnir@berlios.de</a>&gt;
-and ported to asciidoc by Dominique Michel</p></div>
-<div class="paragraph"><p>fvwm-crystal.apps &#169; 2005 by Rafal Bisingier
-bugfixes 2008-2013 by Dominique Michel</p></div>
-<div class="paragraph"><p>fvwm-crystal.generate-menu &#169; 2008-2015 by Dominique Michel
-&lt;<a href="mailto:dominique_libre@users.sourceforge.org">dominique_libre@users.sourceforge.org</a>&gt;</p></div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_copyright">COPYRIGHT</h2>
-<div class="sectionbody">
-<div class="paragraph"><p><strong>FVWM-Crystal</strong> and all the scripts and other files coming with
-the distribution are subject to the GNU General Public License (GPL).
-Please refer to the COPYING file that came with <strong>FVWM-Crystal</strong> for details.</p></div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_bugs">BUGS</h2>
-<div class="sectionbody">
-<div class="paragraph"><p>Bug reports can be sent to the fvwm-crystal-users mailing list at
-<a href="https://mail.gna.org/listinfo/fvwm-crystal-users/">https://mail.gna.org/listinfo/fvwm-crystal-users/</a>.</p></div>
+<div class="paragraph"><p>Original author: Rafal Bisingier &lt;<a href="mailto:ravbc@man.poznan.pl">ravbc@man.poznan.pl</a>&gt;.
+Minor fixes and Python 3 port: Dominique Michel.</p></div>
+<div class="paragraph"><p>This manual page documents <strong>fvwm-crystal.apps</strong> version 2.0.1. It is
+generated from the script&#8217;s built-in help output and may not reflect
+later versions; run <strong>fvwm-crystal.apps --help</strong> for the authoritative
+option list of your installed version.</p></div>
 </div>
 </div>
 </div>
@@ -961,7 +1347,7 @@ Please refer to the COPYING file that came with <strong>FVWM-Crystal</strong> fo
 <div id="footer">
 <div id="footer-text">
 Last updated
- 2015-11-01 23:20:07 CET
+ 2026-12-12 17:07:50 UTC
 </div>
 </div>
 </body>

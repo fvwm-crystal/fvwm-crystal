@@ -1,3 +1,16 @@
+Version 3.7.7
+-------------
+
+This is a maintenance release.
+
+The Application Database man page man page is renamed to fvwm-crystal.apps
+to respect the executable name.
+- It is updated to correspond to the current code (the output pf
+'fvwm-crystal.apps --help' and its structure respect man pages standard.
+- Also, the 'Database structure' that was skrewed by a bug in groff
+during the conversion from the asciidoc source is fixed.
+
+
 Version 3.7.6
 -------------
 

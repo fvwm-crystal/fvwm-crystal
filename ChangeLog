@@ -2,8 +2,112 @@ Changelog
 =========
 
 
+(unreleased)
+------------
+- Update to 3.7.7. [Dominique Michel]
+- Update ApplicationDatabase in Developper manu, man and html pages.
+  [Dominique Michel]
+- Update to current version of the code, fix to man page standard.
+  [Dominique Michel]
+- Add README.md about the groff unicode bug. [Dominique Michel]
+- Do not interfere with mplayer user setup. Fix mplayer ao jack crash
+  with pipewire. Use ao=alsa in your setup for now with pipewire.
+  [Dominique Michel]
+- Remove junk. [Dominique Michel]
+- Merge freebsd branch. [Dominique Michel]
+- Fix Type key when several in desktop file. [Dominique Michel]
+- Fix ALSA Mixer* Icon style. [Dominique Michel]
+- Fix firefox Icon and MiniIcon styles. [Dominique Michel]
+- FreeBSD: Use mixer as default mixer; New filw Mixer-BSD for the mixer
+  functions and menu. [Dominique Michel]
+- Fix X11 etc installation file. [Dominique Michel]
+- Fix show mixer gui with freebsdd. [Dominique Michel]
+- Fix sound card preference for freebsd. [Dominique Michel]
+- Desktop icons: Fix next button with add button. [Dominique Michel]
+- Fix add button: typo. [Dominique Michel]
+- Fix Custom ButtonBar add button. [Dominique Michel]
+- Fix desktop icons show partitions on freebsd. [Dominique Michel]
+- Fix typo in shebang. [Dominique Michel]
+- Wallpaper: fix exec. [Dominique Michel]
+- Wallpaper: use feh first. [Dominique Michel]
+- Fix Desktop manager with freebsd: Add zroot partitions; WIP replace
+  /home/dom by /home/dom/.fvwm-crystal add space in variable, needed by
+  infostore when the value is empty. [Dominique Michel]
+- Be sure to delete the start|exit * functions before making new ones.
+  [Dominique Michel]
+- Fix lost varenv after Restart with freebsd. [Dominique Michel]
+- Comment include mover to startfunction. [Dominique Michel]
+- Move StartFunction initialisation into a separated file; move the
+  wallpaper setting into its Init phase. [Dominique Michel]
+- Add word about single quoted paths. [Dominique Michel]
+- Do not force the shell user; add a word about it. [Dominique Michel]
+- Makefile: add words about prefered editor. [Dominique Michel]
+- Launchwm: Add a delay to wait for the Xephyr window. [Dominique
+  Michel]
+- Fix source path into Makefile. [Dominique Michel]
+- Fix xsession files path in Crystal menu. [Dominique Michel]
+- Fix xsession files path for Xephyr. [Dominique Michel]
+- Makefile: fix successive runs and tmp files cleanup. [Dominique
+  Michel]
+- Makefile: Fix more install paths for freebsd; cleanup; add more help.
+  [Dominique Michel]
+- Fvwm-crystal: Fix the user terminals into FreeBSD; initialise a
+  variable to know when we are using it. [Dominique Michel]
+- Outdated convert_colorsets: use gsed im find. [Dominique Michel]
+- Makefile: Fix oops. [Dominique Michel]
+- Makefile: Fix FVWN_CONFIGDIR for freebsd. [Dominique Michel]
+- Disable OSS in Mixer instead of Media and Music. [Dominique Michel]
+- Makefile: use more redirections. [Dominique Michel]
+- Fix freebsd mixer that support only OSS. This desable the mixer
+  support on such systems. [Dominique Michel]
+- Convert_preferences: Add a file check. That fix a nasty bug at first
+  startup (on freebsd,...) when the user pref files don't exist.
+  [Dominique Michel]
+- CustomButtonBar: Move sed -i before command. [Dominique Michel]
+- DesktopIcons: Fix missing SetEnv on freeBSD. [Dominique Michel]
+- Fix CustomButtonBar sed -i call. [Dominique Michel]
+- Fix the 'git -i' calls for freeBSD. [Dominique Michel]
+- Menu generation: Fix more paths and sed RE. [Dominique Michel]
+- Menu generation: use FVWM paths. [Dominique Michel]
+- Makefile: fix freebsd install paths. [Dominique Michel]
+- Makefile: add freebsdetc variable. [Dominique Michel]
+- Fix bash shebangs to use env. [Dominique Michel]
+- ShortcutsEditors: fix Mouse bindings preference file generation.
+  [Dominique Michel]
+- Scripts/ShortcutsEditors/MakeBindingsFiles: Make user bindings
+  preference file and launch an editing session. TODO: bindings
+  prefrence menu and ibtegration into Crystal. [Dominique Michel]
+- Bindings: coherent comment style. [Dominique Michel]
+- Standard: Add helper functions for bindings. [Dominique Michel]
+- Makefile: install doesn't like to be cleaned. [Dominique Michel]
+- Fix typo in Makefile. [Dominique Michel]
+- Fix source in cp. [Dominique Michel]
+- Fix source path in Makefile. [Dominique Michel]
+- Fix cp in install-doc. [Dominique Michel]
+- Typo fix in Makefile. [Dominique Michel]
+- Fix typo and path in Makefile. [Dominique Michel]
+- Fix FVWM_SYSTEMDIR path in Makefile. [Dominique Michel]
+- Fix Makefile for freebsd. [Dominique Michel]
+
+  sed calls: replace -i by redirections.
+  ls calls: remove -d
+- FvwmMFL: the varenvs are  not needed anymore and ignored by fvwm3.
+  [Dominique Michel]
+- Fix bash shebangs to use env. [Dominique Michel]
+- ShortcutsEditors: fix Mouse bindings preference file generation.
+  [Dominique Michel]
+- Scripts/ShortcutsEditors/MakeBindingsFiles: Make user bindings
+  preference file and launch an editing session. TODO: bindings
+  prefrence menu and ibtegration into Crystal. [Dominique Michel]
+- Bindings: coherent comment style. [Dominique Michel]
+- Standard: Add helper functions for bindings. [Dominique Michel]
+- Version=3.7.7-git. [Dominique Michel]
+
+
 3.7.6 (2024-11-05)
 ------------------
+- Exclude update_ChangeLog in make dist. [Dominique Michel]
+- Update ChaneLog. [Dominique Michel]
 - Release name Universe. Update NEWS. [Dominique Michel]
 - Version bump to 3.7.6. [Dominique Michel]
 - Makefile: remove temporary files. [Dominique Michel]

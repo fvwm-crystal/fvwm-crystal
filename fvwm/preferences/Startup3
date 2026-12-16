@@ -1,0 +1,65 @@
+#!/bin/sh
+#
+# In this file you can start up applications at the beginning of the session.
+# Works with both fvwm2 and fvwm3
+#
+# It use runwrapper, which s
+
+# Debug log  on
+FVWMCRYSTAL_DEBUG=1
+# Debug log into log file
+FVWM3_LOGFILE=/home/dom/.fvwm-crystal.log
+# Debug log into STFOUT
+#FVWM3_LOGFILE=''
+
+# runwrapper helper script executable
+runwrapper="${FVWM_USERDIR}/scripts/trunw/runwrapper"
+
+# Output the log file into a terminal (Preferences->Silent operations control the verbosity)
+#${FVWM_USERDIR}/scripts/runwrapper FvwmCommand A tail -f "${FVWM3_LOGFILE}"
+# The quotes around parameters ith spaces must be triple escaped.
+#${runwrapper} -f "AT \\\\"tail ${FVWM3_LOGFILE}\\\\"" -e tail -p -f -p "${FVWM3_LOGFILE}"
+#${runwrapper} -v FVWMCRYSTAL_DEBUG=1 -v FVWM3_LOGFILE=/home/dom/.fvwm-crystal.log  -f "AT "\tail log\" tail -f -/home/${USER}/.fvwm-crystal.log"
+${runwrapper} -f 'AT \"tail log\" tail -f /home/dom/.fvwm-crystal.log'
+# ${runwrapper} -f 'A tail -f /home/dom/.fvwm-crystal.log'
+# ${runwrapper} -f 'A mc'
+
+# Lauch Cadence
+${runwrapper} -f 0 -e cadence-session-start --start
+${runwrapper} -f 0 -e cadence
+
+# Launch toggle alsamixer
+${runwrapper} -f Mixer-GUI-amixer
+
+# Launch HexChat
+${runwrapper} -f 0 -e hexchat
+
+# Launch Zim
+${runwrapper} -f 0 -e zim
+
+# Launch guitarix
+${runwrapper} -f 0 -e guitarix
+
+# We pass an environmental variable to the software using env:
+${runwrapper} -f A -v LC_ALL=C -e mc -p ${FVWM_USERDIR} -p ${FVWM_SYSTEMDIR}
+
+#  or to a GUI software:
+${runwrapper} -f 0 -v LC_ALL=C -e thunar -p / -p ~
+
+# Launch WPA GUI
+${runwrapper} -f 0 -e wpa_gui
+
+# Move all Thunar  windows on page 2 starting from 0
+${runwrapper} -f  'Schedule 8000 ALL (Thunar) MoveToPage 2 0'
+
+# Move Guitarix on tpage 6
+${runwrapper} -f  'Schedule 8000 Next (Guitarix) MoveToPage 6 0'
+
+# Move the tail log window to page 1
+${runwrapper} -f 'Schedule 8000 Next ("tail log") MoveToPage 3 0'
+
+# Move claws mail to tpage 4
+${runwrapper} -f 'Schedule 8000 Next (claws-mail) MoveToPage 4 0'
+
+# GoToPage 4
+${runwrapper} -f 'Schedule 8000 GoToPage 3 0'

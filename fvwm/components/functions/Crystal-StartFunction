@@ -12,11 +12,28 @@
 
 # StartFunction: At init only: + I Test (Init); at Restart only: + I Test (Restart); at both: no Test.
 # ExitFunction: Idem with Quit or ToRestart
+#DestroyFunc InitFunction
+#AddToFunc InitFunction
+#+ I Nop
+
+#DestroyFunc RestartFunction
+#AddToFunc RestartFunction
+#+ I Nop
+
+#DestroyFunc ExitFunction
+#AddToFunc ExitFunction
+#+ I Nop
+
 DestroyFunc StartFunction
-DestroyFunc InitFunction
-DestroyFunc RestartFunction
-DestroyFunc ExitFunction
-
 AddToFunc StartFunction
++ I EchoFuncDefinition StartFunction
 + I Test (Init) Include preferences/LastChoosenWallpaper
++ I Test (EnvMatch FVWM_IS_FVWM3 1) Module FvwmMFL
++ I Test (!EnvMatch FVWM_IS_FVWM3 1) PipeRead "echo 'Module FvwmCommandS'"
 
+# User autostart; use AddToFunc StartFunction
+#Test (! EnvMatch FVWM_IS_FVWM3 1) Append preferences/Startup
+Test (EnvMatch FVWM_IS_FVWM3 1) Piperead '$[FVWM_USERDIR]/preferences/Startup3'
+# We run it a second time because if it needed for functions like GoToPage to work well.
+# FIXIT: FvwmEvent wrapper for such functions
+# We run it a second time because if it needed for functions like GoToPage to work well.

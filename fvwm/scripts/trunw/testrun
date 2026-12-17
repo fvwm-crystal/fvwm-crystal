@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # testrun - Check if a command with exact args is already running for current user
-#Written by Dominique Michel with the help of DeepSeek for FVWM-Crystal.
+# Written by Dominique Michel with the help of DeepSeek for FVWM-Crystal.
 #
 # Usage: testrun command [args...]
 # Exit:   0 if running, 1 otherwise, 2 on usage error

@@ -1,6 +1,6 @@
 # In this file you can start up applications at the beginning of the session.
 
-# It use the new StartFunction syntax with Test (Init|Restart1Start)
+# It use the new StartFunction syntax with Test (Init|Restart|Start)
 # (Test Init) will launch the following FVWM command on inits.
 # (Test Restart) will launch it on restarts.
 # (Test Start) will launch it on startups and restarts.
@@ -38,7 +38,7 @@ AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (qpwgraph) MoveToPage 3 
 AddToFunc StartFunction I Test (Init) Test (x guitarix) Exec pidof guitarix || exec guitarix
 
 # Move Guitarix on tpage 3
-AddToFunc StartFunction I Rest ( Init ) Schedule 8000 Next (Guitarix) MoveToPage 3 0
+AddToFunc StartFunction I Nest ( Init ) Schedule 8000 Next (Guitarix) MoveToPage 3 0
 
 # Launch HexChat
 AddToFunc StartFunction I Test (Init) Test (x hexchat) Exec pidof hexchat || exec hexchat
@@ -47,16 +47,16 @@ AddToFunc StartFunction I Test (Init) Test (x hexchat) Exec pidof hexchat || exe
 AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (Hexchat) MoveToPage 1 0
 
 # Launch WPA_GUI
-AddToFunc StartFunction I Test (Init) Test (x wpa_gui) Test wpa_gui
+AddToFunc StartFunction I Test (Init) Test (x wpa_gui) Exec pidof wpa_gui || exec 
 
 # Move all WPA GUI  windows on page 1 starting from 0
-AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (wpagui) MoveToPage 1 0
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (wpa_gui) MoveToPage 1 0
 
 # Launch Thunar with 2 paths
-AddToFunc StartFunction I Test (Init) A thunar ${FVWM_USERDIR} ${FVWM_SYSTEMDIR}
+AddToFunc StartFunction I Test (Start) Test (x thunar) Exec pidof thunar || exec thunar ${FVWM_USERDIR} ${FVWM_SYSTEMDIR}
 
 # Move all Thunar  windows on page 2 starting from 0
-AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (Thunar) MoveToPage 2 0
+AddToFunc StartFunction I Test (Start) Schedule 8000 ALL (Thunar) MoveToPage 2 0
 
 # Launch Zim
 AddToFunc StartFunction I Test (Init) Test (x zim) Exec pidof zim || exec zim
@@ -64,20 +64,25 @@ AddToFunc StartFunction I Test (Init) Test (x zim) Exec pidof zim || exec zim
 # Now some console applications
 
 # Output the log file into a terminal (Preferences->Silent operations control the verbosity)
-AddToFunc StartFunction I Test (Init) Test (x tail) AT "tail ~/.fvwm-crystal.log" tail -f /home/dom/.fvwm-crystal.log
+AddToFunc StartFunction I Test (Start) Test (x tail) AT "tail ~/.fvwm-crystal.log" tail -f ~/.fvwm-crystal.log
 
 # Move the tail log window to page 1
-AddToFunc StartFunction I Test (Init) Schedule 8000 Next ("tail *log") MoveToPage 3 0
+AddToFunc StartFunction I Test (Start) Schedule 8000 Next ("tail ~/.fvwm-crystal.log") MoveToPage 3 0
+#	or with a wildcard:
+# AddToFunc StartFunction I Test (Init) Schedule 8000 Next ("tail *log") MoveToPage 3 0
 
 # Launch alsamixer with preferd soundcard
-# AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead 'pidof alsamixer || echo "AT \\\"ALSA Mixer card $[infostore.SoundCard]\\\" \\\"alsamixer -c $[infostore.SoundCard]\\\""
-AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead '$[FVWM_USERDIR]/scripts/trunw/testrun alsamixer -c $[infostore.SoundCard] || echo "AT \\\"ALSA Mixer card $[infostore.SoundCard]\\\" \\\"alsamixer -c $[infostore.SoundCard]\\\""
+# AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead 'pidof alsamixer || echo "AT \\"ALSA Mixer card $[infostore.SoundCard]\\" \\"alsamixer -c $[infostore.SoundCard]\\""
+AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead '$[FVWM_USERDIR]/scripts/trunw/testrun alsamixer -c $[infostore.SoundCard] || echo "AT \\"ALSA Mixer card $[infostore.SoundCard]\\" \\"alsamixer -c $[infostore.SoundCard]\\""
+#	Inside a PipeRead, depending on the system, the number of consecutive / can vary. '\\' to quote the '"' work on my gentoo.
+#	If it doesn't work, try to replace them by '\\\' and keep the one that works with the least of \.
 
 # Launch Toggle alsamixer with FFVWM-Crystal function
 # AddToFunc StartFunction I Test (Init) Mixer-GUI-amixer
 
 # Move alsamixer on tpage 3
-AddToFunc StartFunction I Test (Start) Schedule 8000 All ("ALSA?Mixer?card*") MoveToPage 3 0
+#AddToFunc StartFunction I Test (Start) Schedule 8000 All ("ALSA?Mixer?card*") MoveToPage 3 0
+AddToFunc StartFunction I Test (Start) Schedule 8000 All ("ALSA?Mixer?card?$[infostore.SoundCard]") MoveToPage 3 0
 
 # Lunch mc with 2 paths:
 AddToFunc StartFunction I Test (Init) A mc ${FVWM_USERDIR} ${FVWM_SYSTEMDIR}

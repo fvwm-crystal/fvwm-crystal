@@ -40,7 +40,6 @@ CheckPrefFile MediaDirectories
 CheckPrefFile DesktopDirs
 CheckPrefFile IconDirs
 CheckPrefFile EDITOR
-CheckPrefFile Startup
 CheckPrefFile FullScreenApps
 CheckPrefFile ShowDirectories
 CheckApplicationsDatabase

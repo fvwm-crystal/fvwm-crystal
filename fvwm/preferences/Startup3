@@ -1,65 +1,94 @@
-#!/bin/sh
-#
 # In this file you can start up applications at the beginning of the session.
-# Works with both fvwm2 and fvwm3
-#
-# It use runwrapper, which s
 
-# Debug log  on
-FVWMCRYSTAL_DEBUG=1
-# Debug log into log file
-FVWM3_LOGFILE=/home/dom/.fvwm-crystal.log
-# Debug log into STFOUT
-#FVWM3_LOGFILE=''
+# It use the new StartFunction syntax with Test (Init|Restart1Start)
+# (Test Init) will launch the following FVWM command on inits.
+# (Test Restart) will launch it on restarts.
+# (Test Start) will launch it on startups and restarts.
 
-# runwrapper helper script executable
-runwrapper="${FVWM_USERDIR}/scripts/trunw/runwrapper"
+# For the software to run, it is 2 cases, console and X applications.
+# The console apps will be run by the Exec FVWM command, the other ones by A or AT FVWM-Crystal functions.
+# First, some X applications:
 
-# Output the log file into a terminal (Preferences->Silent operations control the verbosity)
-#${FVWM_USERDIR}/scripts/runwrapper FvwmCommand A tail -f "${FVWM3_LOGFILE}"
-# The quotes around parameters ith spaces must be triple escaped.
-#${runwrapper} -f "AT \\\\"tail ${FVWM3_LOGFILE}\\\\"" -e tail -p -f -p "${FVWM3_LOGFILE}"
-#${runwrapper} -v FVWMCRYSTAL_DEBUG=1 -v FVWM3_LOGFILE=/home/dom/.fvwm-crystal.log  -f "AT "\tail log\" tail -f -/home/${USER}/.fvwm-crystal.log"
-${runwrapper} -f 'AT \"tail log\" tail -f /home/dom/.fvwm-crystal.log'
-# ${runwrapper} -f 'A tail -f /home/dom/.fvwm-crystal.log'
-# ${runwrapper} -f 'A mc'
+# Launch Psi
+# AddToFunc StartFunction I  Test (Init) Test (x psi) Exec pidof psi || exec psi
+#	'Test (x psi)' test if the psi executable is present in $PATH 
+#	'Exec pidof psi || exec psi' teste if psi and launch it if not.
 
-# Lauch Cadence
-${runwrapper} -f 0 -e cadence-session-start --start
-${runwrapper} -f 0 -e cadence
+# Launch GKrellM, only if it doesn't run
+# AddToFuncStartFunction I Test (Init) Test (x gkrellm) Exec pidof gkrellm || exec gkrellm
 
-# Launch toggle alsamixer
-${runwrapper} -f Mixer-GUI-amixer
+# Launch conky
+AddToFunc StartFunction I Test (Start) Test (x conky) Exec pidof conky || exec conky
 
-# Launch HexChat
-${runwrapper} -f 0 -e hexchat
+# Launch QJackCtl
+AddToFunc StartFunction I  Test (Init) Test (x qjackctl) Exec pidof qjackctl || exec qjackctl
 
-# Launch Zim
-${runwrapper} -f 0 -e zim
+# Move all QJackCtl  windows on page 3 starting from 0
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (qjackctl) MoveToPage 3 0
+#	A long clic on the close button of the window, then information will show the ALL command (string).
+#	Use the Class or Ressouurce for that string.
+
+# Lauch qpwgraph
+AddToFunc StartFunction I Test (Start) Test (x qpwgraph) Exec pidof qpwgraph || exec qpwgraph
+
+# Move all qpwgraph windows on page 3 starting from 0
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (qpwgraph) MoveToPage 3 0
 
 # Launch guitarix
-${runwrapper} -f 0 -e guitarix
+AddToFunc StartFunction I Test (Init) Test (x guitarix) Exec pidof guitarix || exec guitarix
 
-# We pass an environmental variable to the software using env:
-${runwrapper} -f A -v LC_ALL=C -e mc -p ${FVWM_USERDIR} -p ${FVWM_SYSTEMDIR}
+# Move Guitarix on tpage 3
+AddToFunc StartFunction I Rest ( Init ) Schedule 8000 Next (Guitarix) MoveToPage 3 0
 
-#  or to a GUI software:
-${runwrapper} -f 0 -v LC_ALL=C -e thunar -p / -p ~
+# Launch HexChat
+AddToFunc StartFunction I Test (Init) Test (x hexchat) Exec pidof hexchat || exec hexchat
 
-# Launch WPA GUI
-${runwrapper} -f 0 -e wpa_gui
+# Move all HexChat  windows on page 1 starting from 0
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (Hexchat) MoveToPage 1 0
+
+# Launch WPA_GUI
+AddToFunc StartFunction I Test (Init) Test (x wpa_gui) Test wpa_gui
+
+# Move all WPA GUI  windows on page 1 starting from 0
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (wpagui) MoveToPage 1 0
+
+# Launch Thunar with 2 paths
+AddToFunc StartFunction I Test (Init) A thunar ${FVWM_USERDIR} ${FVWM_SYSTEMDIR}
 
 # Move all Thunar  windows on page 2 starting from 0
-${runwrapper} -f  'Schedule 8000 ALL (Thunar) MoveToPage 2 0'
+AddToFunc StartFunction I Test (Init) Schedule 8000 ALL (Thunar) MoveToPage 2 0
 
-# Move Guitarix on tpage 6
-${runwrapper} -f  'Schedule 8000 Next (Guitarix) MoveToPage 6 0'
+# Launch Zim
+AddToFunc StartFunction I Test (Init) Test (x zim) Exec pidof zim || exec zim
+
+# Now some console applications
+
+# Output the log file into a terminal (Preferences->Silent operations control the verbosity)
+AddToFunc StartFunction I Test (Init) Test (x tail) AT "tail ~/.fvwm-crystal.log" tail -f /home/dom/.fvwm-crystal.log
 
 # Move the tail log window to page 1
-${runwrapper} -f 'Schedule 8000 Next ("tail log") MoveToPage 3 0'
+AddToFunc StartFunction I Test (Init) Schedule 8000 Next ("tail *log") MoveToPage 3 0
 
-# Move claws mail to tpage 4
-${runwrapper} -f 'Schedule 8000 Next (claws-mail) MoveToPage 4 0'
+# Launch alsamixer with preferd soundcard
+# AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead 'pidof alsamixer || echo "AT \\\"ALSA Mixer card $[infostore.SoundCard]\\\" \\\"alsamixer -c $[infostore.SoundCard]\\\""
+AddToFunc StartFunction I Test (Start) Test (x alsamixer) PipeRead '$[FVWM_USERDIR]/scripts/trunw/testrun alsamixer -c $[infostore.SoundCard] || echo "AT \\\"ALSA Mixer card $[infostore.SoundCard]\\\" \\\"alsamixer -c $[infostore.SoundCard]\\\""
+
+# Launch Toggle alsamixer with FFVWM-Crystal function
+# AddToFunc StartFunction I Test (Init) Mixer-GUI-amixer
+
+# Move alsamixer on tpage 3
+AddToFunc StartFunction I Test (Start) Schedule 8000 All ("ALSA?Mixer?card*") MoveToPage 3 0
+
+# Lunch mc with 2 paths:
+AddToFunc StartFunction I Test (Init) A mc ${FVWM_USERDIR} ${FVWM_SYSTEMDIR}
+
+# Launch and Move claws mail to tpage 4
+AddToFunc StartFunction I Test (Init) Test (x claws-mail) Exec pidof claws-mail || exec claws-mail
+AddToFunc StartFunction I Test (Init) Schedule 8000 Next (claws-mail) MoveToPage 4 0
+
+# We now have the tail log, HexChat and WPA GUI on page 1, Thunar on page 2, the audio apps on page 3, the other apps on page 0.
 
 # GoToPage 4
-${runwrapper} -f 'Schedule 8000 GoToPage 3 0'
+AddToFunc StartFunction I Test (Init) Schedule 8000 GoToPage 3 0
+
+# vim:ft=fvwm

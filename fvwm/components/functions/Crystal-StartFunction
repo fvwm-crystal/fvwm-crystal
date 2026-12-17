@@ -32,8 +32,4 @@ AddToFunc StartFunction
 + I Test (!EnvMatch FVWM_IS_FVWM3 1) PipeRead "echo 'Module FvwmCommandS'"
 
 # User autostart; use AddToFunc StartFunction
-#Test (! EnvMatch FVWM_IS_FVWM3 1) Append preferences/Startup
-Test (EnvMatch FVWM_IS_FVWM3 1) Piperead '$[FVWM_USERDIR]/preferences/Startup3'
-# We run it a second time because if it needed for functions like GoToPage to work well.
-# FIXIT: FvwmEvent wrapper for such functions
-# We run it a second time because if it needed for functions like GoToPage to work well.
+Append preferences/Startup3
